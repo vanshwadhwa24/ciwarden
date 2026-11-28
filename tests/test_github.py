@@ -21,6 +21,8 @@ class H(BaseHTTPRequestHandler):
             return self._send({"default_branch": "main"})
         if "git/ref/heads/main" in self.path:
             return self._send({"object": {"sha": "abc123"}})
+        if "git/ref/heads/" in self.path:
+            return self._send({"object": {"sha": "def456"}})
         if "/contents/" in self.path:
             return self._send({"message": "Not Found"}, 404)
         self._send({}, 404)
@@ -120,6 +122,18 @@ class GhTests(unittest.TestCase):
             H.SCRIPT = []
         self.assertFalse([c for c in CALLS if c[1].endswith("pulls")])
         self.assertFalse([c for c in CALLS if c[0] == "PUT"])
+
+    def test_failing_run_branch_is_pr_base(self):
+        # watch passes base=<failed run's head branch>; the PR must target it, not main
+        CALLS.clear()
+        a = github.GitHubActuator(github.Client("o/r", "t", api=self.api), policy.KillSwitch("/nonexistent/KILL"), base="demo/paginate-bug")
+        r = a.open_pr("ciwarden/fix-run-1", [{"path": "src/a.py", "content": "x=1\n"}], "fix: x", "body")
+        pulls = [c for c in CALLS if c[0] == "POST" and c[1].endswith("pulls")][0][2]
+        self.assertEqual(pulls["base"], "demo/paginate-bug")
+        self.assertEqual(pulls["head"], "ciwarden/fix-run-1")
+        refs = [c for c in CALLS if c[0] == "POST" and c[1].endswith("git/refs")][0][2]
+        self.assertEqual(refs["sha"], "def456")  # branched off the failing branch, not main
+        self.assertTrue([c for c in CALLS if c[0] == "GET" and "git/ref/heads/demo/paginate-bug" in c[1]])
 
     def test_kill_switch_blocks_writes(self):
         import tempfile

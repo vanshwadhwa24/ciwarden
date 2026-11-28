@@ -96,6 +96,31 @@ class GhTests(unittest.TestCase):
         put = [c for c in CALLS if c[0] == "PUT"][0][2]
         self.assertEqual(put["branch"], "ciwarden/fix-run-1-2")
 
+    def test_two_collisions_use_third_suffix_and_sequence(self):
+        H.SCRIPT = [("git/refs", 422, {"message": "Reference already exists"}),
+                    ("git/refs", 422, {"message": "Reference already exists"})]
+        CALLS.clear()
+        try:
+            r = self.act().open_pr("ciwarden/fix-run-9", [{"path": "src/a.py", "content": "x=1\n"}], "fix: x", "body")
+        finally:
+            H.SCRIPT = []
+        self.assertEqual(r["branch"], "ciwarden/fix-run-9-3")
+        seq = [(c[0], c[1].rsplit("/", 1)[-1]) for c in CALLS if c[0] in ("POST", "PUT")]
+        # create refs x3, then file PUTs, then pulls last, in that order
+        kinds = [("POST", "refs"), ("POST", "refs"), ("POST", "refs"), ("PUT", "a.py"), ("POST", "pulls")]
+        self.assertEqual(seq, kinds)
+
+    def test_all_suffixes_taken_raises_without_pulls(self):
+        H.SCRIPT = [("git/refs", 422, {"message": "Reference already exists"})] * 3
+        CALLS.clear()
+        try:
+            with self.assertRaises(github.GitHubError):
+                self.act().open_pr("ciwarden/fix-run-5", [{"path": "src/a.py", "content": "x"}], "t", "b")
+        finally:
+            H.SCRIPT = []
+        self.assertFalse([c for c in CALLS if c[1].endswith("pulls")])
+        self.assertFalse([c for c in CALLS if c[0] == "PUT"])
+
     def test_kill_switch_blocks_writes(self):
         import tempfile
         with tempfile.TemporaryDirectory() as d:

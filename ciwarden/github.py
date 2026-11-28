@@ -99,12 +99,24 @@ class GitHubActuator:
             policy.check_branch_name_safe(self.base)
             base, sha = self.base, self.c.branch_sha(self.base)
         self.kill.check()
-        self.c.create_branch(branch, sha)
+        chosen = branch
+        for suffix in ("", "-2", "-3"):  # an earlier fix PR for the same run may already own the name
+            chosen = branch + suffix
+            policy.check_branch(chosen)
+            try:
+                self.c.create_branch(chosen, sha)
+                break
+            except GitHubError as e:
+                if "Reference already exists" in str(e):
+                    continue
+                raise
+        else:
+            raise GitHubError("could not create a fix branch: name already in use (%s and retries)" % branch)
         for f in files:
             self.kill.check()
-            self.c.put_file(branch, f["path"], f["content"], title)
-        pr = self.c.open_pr(branch, base, title, body)
-        return {"kind": "pr", "branch": branch, "artifact": pr.get("html_url")}
+            self.c.put_file(chosen, f["path"], f["content"], title)
+        pr = self.c.open_pr(chosen, base, title, body)
+        return {"kind": "pr", "branch": chosen, "artifact": pr.get("html_url")}
 
     def open_issue(self, title, body, labels=()):
         self.kill.check()

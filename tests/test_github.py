@@ -25,9 +25,15 @@ class H(BaseHTTPRequestHandler):
             return self._send({"message": "Not Found"}, 404)
         self._send({}, 404)
 
+    SCRIPT = []  # optional [(path-suffix, code, obj), ...] consumed in order
+
     def do_POST(self):
         n = int(self.headers.get("Content-Length", 0)); body = json.loads(self.rfile.read(n) or b"{}")
         CALLS.append(("POST", self.path, body))
+        for i, (suffix, code, obj) in enumerate(H.SCRIPT):
+            if self.path.endswith(suffix):
+                del H.SCRIPT[i]
+                return self._send(obj, code)
         self._send({"html_url": "http://x/pr/1"} if self.path.endswith("pulls") else {"html_url": "http://x/i/1"}, 201)
 
     def do_PUT(self):
@@ -77,6 +83,18 @@ class GhTests(unittest.TestCase):
             with self.assertRaises(policy.PolicyError):
                 a.open_pr(branch, [{"path": path, "content": "x"}], "t", "b")
             self.assertFalse([c for c in CALLS if c[0] in ("PUT", "POST")], (branch, path))
+
+    def test_existing_fix_branch_gets_unique_suffix(self):
+        H.SCRIPT = [("git/refs", 422, {"message": "Reference already exists"})]
+        try:
+            r = self.act().open_pr("ciwarden/fix-run-1", [{"path": "src/a.py", "content": "x=1\n"}], "fix: x", "body")
+        finally:
+            H.SCRIPT = []
+        self.assertEqual(r["branch"], "ciwarden/fix-run-1-2")
+        refs = [c for c in CALLS if c[0] == "POST" and c[1].endswith("git/refs")]
+        self.assertEqual(len(refs), 2)
+        put = [c for c in CALLS if c[0] == "PUT"][0][2]
+        self.assertEqual(put["branch"], "ciwarden/fix-run-1-2")
 
     def test_kill_switch_blocks_writes(self):
         import tempfile

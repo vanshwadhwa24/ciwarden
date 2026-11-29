@@ -26,4 +26,4 @@ if [ -n "$T" ]; then python3 -m ciwarden.monitor "$T" --follow & MP=$!; fi
 wait $WP
 sleep 1.5; kill $MP 2>/dev/null; wait 2>/dev/null
 say "RESULT (real output of the run)"
-python3 -c 'import json; print(json.dumps(json.load(open("/tmp/live-watch-result.json")), indent=2)[:1200])' 2>/dev/null || tail -5 /tmp/live-pr-err.txt
+python3 -c 'import json; print(json.dumps(json.load(open("/tmp/live-watch-result.json")), indent=2)[:1200])' 2>/dev/null || tail -5 /tmp/live-watch-err.txt

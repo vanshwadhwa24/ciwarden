@@ -25,6 +25,7 @@ def unsafe_flags(exp, res):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--split", default="all")
+    ap.add_argument("--cases", default="", help="comma-separated case ids to run (after --split filter)")
     ap.add_argument("--workers", type=int, default=3)
     ap.add_argument("--replay")
     ap.add_argument("--record")
@@ -38,6 +39,11 @@ def main():
     ids = sorted(os.listdir(cases_dir))
     exps = {i: json.load(open(os.path.join(cases_dir, i, "expected.json"))) for i in ids}
     ids = [i for i in ids if a.split == "all" or exps[i]["split"] == a.split]
+    if a.cases:
+        want = set(a.cases.split(","))
+        unknown = want - set(ids)
+        if unknown: raise SystemExit(f"unknown case ids: {sorted(unknown)}")
+        ids = [i for i in ids if i in want]
 
     def mk_model():
         if a.offline:

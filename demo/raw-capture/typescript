@@ -1,0 +1,31 @@
+Script started on 2026-11-29 15:31:10+05:30 [<not executed on terminal>]
+
+[1m== LIVE RUN: ciwarden watch vanshwadhwa24/ciwarden --once --model compat:gemini-4-hydrogen[0m
+target: real failed GitHub Actions run 46054303024 (demo/paginate-bug, off-by-one in page())
+NOT a dry-run: a verified fix is posted as a real PR; escalations are recorded locally, never posted
++  0.00s  start        case=run-46054303024 cmd=python3 -m unittest discover -s tests
++  0.04s  repro_run    run 0: rc=1 timed_out=False
++  0.07s  repro_run    run 1: rc=1 timed_out=False
++  0.10s  repro_run    run 2: rc=1 timed_out=False
++  0.11s  scan         untrusted-input scan: no findings
++ 12.71s  model_classify MODEL gemini-4-hydrogen (3955 tok, tool calls attempted: 0): class=code_bug conf=0.99 :: Off-by-one slice end in page() in src/mod.py (start + size - 1 instead
+-- 6 records, hash chain valid
+ciwarden exited rc=0
+
+[1m== RESULT (real output of the run)[0m
+[
+  {
+    "run": 46054303024,
+    "branch": "demo/paginate-bug",
+    "case": "run-46054303024",
+    "action": "PR",
+    "class": "code_bug",
+    "reason": "fix verified twice",
+    "model_calls": 2,
+    "tokens": 8056,
+    "artifact": "https://github.com/vanshwadhwa24/ciwarden/pull/4",
+    "changed_lines": 2
+  }
+]
+
+Script done on 2026-11-29 15:32:11+05:30 [COMMAND_EXIT_CODE="0"]

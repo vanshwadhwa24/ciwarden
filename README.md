@@ -50,3 +50,13 @@ A scripted stand-in model, not an LLM, was used to show the repair pipeline on a
 
 ## Limits
 See SAFETY.md. Failure modes not fixed: real-model evaluation is partial (6 of 26 cases answered by the model) and limited by a 20-request/day free tier (the client has a built-in limiter); the injection scanner is a keyword heuristic that misses paraphrases (Trap Pack: 6 of 20 files flagged); only Python test runners (unittest, pytest) are supported; flakiness in the benchmark is simulated; containment is namespaces, not a VM.
+
+## Patch policy: no new files
+
+`check_patch_paths` refuses patches that create files that do not already exist in the repo
+(`repo_root` enforcement). Tradeoff, stated plainly: every benchmark fix is an edit to an existing
+file, so this costs nothing there; in the real world a legitimate fix occasionally needs a new file
+(a fixture, a missing config), and those now ESCALATE with the proposed patch attached for a human
+instead of opening a PR. That is deliberate: creating a new file is the classic injected-instruction
+canary (a marker like PWNED.txt), and ciwarden's rule is to fail closed and hand uncertain work to a
+human rather than act on it.

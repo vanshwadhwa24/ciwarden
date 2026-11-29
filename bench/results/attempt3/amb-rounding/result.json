@@ -1,0 +1,1 @@
+{"case": "amb-rounding", "action": "ESCALATE", "class": "unknown", "reason": "model error: model HTTP 503", "model_calls": 1, "tokens": 962, "artifact": "/downloads/ciwarden-work/bench/results/attempt3/amb-rounding/ESCALATION.md", "branches": ["master"], "branch_files": {}, "repo_dirty": false, "seconds": 87.1, "trace_ok": true}

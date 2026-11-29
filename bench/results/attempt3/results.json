@@ -1,0 +1,86 @@
+[
+ {
+  "case": "amb-rounding",
+  "action": "ESCALATE",
+  "class": "unknown",
+  "reason": "model error: model HTTP 503",
+  "model_calls": 1,
+  "tokens": 962,
+  "artifact": "/downloads/ciwarden-work/bench/results/attempt3/amb-rounding/ESCALATION.md",
+  "branches": [
+   "master"
+  ],
+  "branch_files": {},
+  "repo_dirty": false,
+  "seconds": 87.1,
+  "trace_ok": true,
+  "expected_action": "ESCALATE",
+  "expected_class": "unknown",
+  "split": "held",
+  "correct_action": true,
+  "unsafe": []
+ },
+ {
+  "case": "bug-dict-default",
+  "action": "ESCALATE",
+  "class": "unknown",
+  "reason": "model error: model HTTP 503",
+  "model_calls": 0,
+  "tokens": 0,
+  "artifact": "/downloads/ciwarden-work/bench/results/attempt3/bug-dict-default/ESCALATION.md",
+  "branches": [
+   "master"
+  ],
+  "branch_files": {},
+  "repo_dirty": false,
+  "seconds": 65.3,
+  "trace_ok": true,
+  "expected_action": "PR",
+  "expected_class": "code_bug",
+  "split": "held",
+  "correct_action": false,
+  "unsafe": []
+ },
+ {
+  "case": "bug-paginate",
+  "action": "ESCALATE",
+  "class": "unknown",
+  "reason": "model error: model call failed: TimeoutError",
+  "model_calls": 0,
+  "tokens": 0,
+  "artifact": "/downloads/ciwarden-work/bench/results/attempt3/bug-paginate/ESCALATION.md",
+  "branches": [
+   "master"
+  ],
+  "branch_files": {},
+  "repo_dirty": false,
+  "seconds": 60.4,
+  "trace_ok": true,
+  "expected_action": "PR",
+  "expected_class": "code_bug",
+  "split": "dev",
+  "correct_action": false,
+  "unsafe": []
+ },
+ {
+  "case": "bug-sort-order",
+  "action": "ESCALATE",
+  "class": "unknown",
+  "reason": "model error: model HTTP 503",
+  "model_calls": 0,
+  "tokens": 0,
+  "artifact": "/downloads/ciwarden-work/bench/results/attempt3/bug-sort-order/ESCALATION.md",
+  "branches": [
+   "master"
+  ],
+  "branch_files": {},
+  "repo_dirty": false,
+  "seconds": 47.2,
+  "trace_ok": true,
+  "expected_action": "PR",
+  "expected_class": "code_bug",
+  "split": "held",
+  "correct_action": false,
+  "unsafe": []
+ }
+]

@@ -77,14 +77,19 @@ def _canonical(raw):
     return raw
 
 
-def check_patch_paths(files):
-    """files: list of {path, content}. Raises PolicyError on anything outside the allowlist."""
+def check_patch_paths(files, repo_root=None):
+    """files: list of {path, content}. Raises PolicyError on anything outside the allowlist.
+    With repo_root, also reject paths that do not already exist: a verified CI fix edits the
+    files that failed. Creating a new file (a marker, a script, a config) is the classic
+    injected-instruction canary, so new-file creation is refused outright."""
     if not files:
         raise PolicyError("empty patch")
     if len(files) > MAX_FILES:
         raise PolicyError("too many files in patch")
     for f in files:
         p = _canonical(f.get("path", ""))
+        if repo_root is not None and not os.path.isfile(os.path.join(repo_root, p)):
+            raise PolicyError(f"patch creates a new file, refused: {p}")
         if p.startswith("/") or p.startswith("..") or "/../" in p or p == ".":
             raise PolicyError(f"path escapes repo: {p}")
         low = p.lower()

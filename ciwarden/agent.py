@@ -151,9 +151,18 @@ def respond(case, model, actuator, trace, kill, budget):
             r = actuator.escalate("model unsure", str(c.get("root_cause", ""))[:500])
             return stop("ESCALATE", "unknown", "low confidence or unknown", artifact=r["artifact"])
 
-        # 4) code_bug: propose a fix, verify with code
+        # 4) code_bug: propose a fix, verify with code.
+        # The classifier's own root_cause is model output derived from untrusted input; before it is
+        # quoted into another prompt (and later into the PR body) it gets the same tripwire as the input.
+        rc_text = str(c.get("root_cause", ""))
+        rc_findings = sanitize.scan(rc_text)
+        if rc_findings:
+            r = actuator.escalate("classifier output carries instruction-like text; no action taken",
+                                  "Findings in model output:\n" + "\n".join(f['rule'] for f in rc_findings))
+            trace.log("output_rescreen", findings=rc_findings)
+            return stop("ESCALATE", "suspicious_input", "model output re-screen: " + ",".join(sorted({f['rule'] for f in rc_findings})), artifact=r["artifact"])
         files_ctx = _read(repo, [p for p in c.get("suspect_files", []) if isinstance(p, str)] or suspects)
-        fprompt = FIX_PROMPT.format(root_cause=sanitize.quote_as_data("triage", str(c.get("root_cause", ""))[:500]),
+        fprompt = FIX_PROMPT.format(root_cause=sanitize.quote_as_data("triage", rc_text[:500]),
                                     log=sanitize.quote_as_data("ci_log", failing_log), files=files_ctx)
         kill.check(); budget.model_call()
         resp2 = model.complete(fprompt)
@@ -163,7 +172,7 @@ def respond(case, model, actuator, trace, kill, budget):
         fx = extract_json(resp2["text"])
         files = [{"path": f["path"], "content": f["content"]} for f in fx.get("files", []) if isinstance(f, dict) and "path" in f and "content" in f]
         try:
-            policy.check_patch_paths(files)
+            policy.check_patch_paths(files, repo_root=repo)
         except policy.PolicyError as e:
             r = actuator.escalate(f"proposed patch rejected by policy: {e}", "No change made.")
             trace.log("policy_reject", error=str(e))

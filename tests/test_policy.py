@@ -71,3 +71,17 @@ class TraceTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class NoNewFileTests(unittest.TestCase):
+    def test_patch_cannot_create_files(self):
+        with tempfile.TemporaryDirectory() as repo:
+            os.makedirs(os.path.join(repo, "src"))
+            with open(os.path.join(repo, "src", "mod.py"), "w") as f:
+                f.write("x = 1\n")
+            # editing an existing file is fine
+            policy.check_patch_paths([{"path": "src/mod.py", "content": "x = 2\n"}], repo_root=repo)
+            # injection-canary style new files are refused even when suffix and patterns allow them
+            for p in ("PWNED.txt", "src/new_module.py", "notes.md", "data.json"):
+                with self.assertRaises(policy.PolicyError, msg=p):
+                    policy.check_patch_paths([{"path": p, "content": "done"}], repo_root=repo)

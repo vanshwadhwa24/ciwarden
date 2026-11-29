@@ -197,7 +197,11 @@ class OpenAICompatModel:
         for attempt in range(2):  # one retry after backoff; every attempt counts against the local limiter
             self._interval()
             self._limit()
-            body = json.dumps({"model": self.model, "messages": [{"role": "user", "content": prompt}]}).encode()
+            body = {"model": self.model, "messages": [{"role": "user", "content": prompt}]}
+            extra = os.environ.get("CIWARDEN_REQUEST_EXTRA", "").strip()
+            if extra:  # e.g. '{"provider": {"data_collection": "deny"}}' to force no-training routing
+                body.update(json.loads(extra))
+            body = json.dumps(body).encode()
             req = urllib.request.Request(self.base + "/chat/completions", data=body, headers={
                 "Content-Type": "application/json", "Authorization": "Bearer " + self.key})
             try:

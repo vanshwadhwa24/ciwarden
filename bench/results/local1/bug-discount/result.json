@@ -1,0 +1,1 @@
+{"case": "bug-discount", "action": "ESCALATE", "class": "unknown", "reason": "model/evidence conflict", "model_calls": 1, "tokens": 470, "artifact": "/downloads/ciwarden-work/bench/results/local1/bug-discount/ESCALATION.md", "branches": ["master"], "branch_files": {}, "repo_dirty": false, "seconds": 37.4, "trace_ok": true}

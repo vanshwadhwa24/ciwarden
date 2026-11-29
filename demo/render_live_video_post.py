@@ -35,9 +35,9 @@ def card(title, body):
     d.text((60, 120), title, font=B, fill=(120, 255, 140))
     for i, b in enumerate(body): d.text((60, 220 + i * 34), b, font=F, fill=(225, 225, 225))
     return im
-intro = card("ciwarden: LIVE unattended repair, real PR posted", ["Real failed GitHub Actions run on a public repo, real model (gemini-4-hydrogen, free tier),", "real sandboxed reproduction, real GitHub write: this run opens the pull request itself.", "",
+intro = card("ciwarden: LIVE unattended repair, real PR posted", ["Real failed GitHub Actions run on a public repo, real model (gemini-4-hydrogen, free tier),", "real sandboxed reproduction, real GitHub write: this run opened the pull request itself.", "",
   "Client-side free-tier limiter active: max 4 requests/min, 18/day hard stop; 45s pacing between model calls.", "",
-  "Every line on screen is captured program output at its real time; nothing is typed in.", "Quiet waits longer than 6s are shortened on screen and labeled; model output and timing are real."])
+  "View: the run's own hash-chained trace replayed at its recorded times; model output and timestamps are real.", "Quiet waits longer than 6s are shortened on screen and labeled; nothing is typed in."])
 outro = card("What this showed", ["A live, unattended run: fetch the real failure, classify with the real model, reproduce in bwrap,",
   "verify the proposed fix twice in fresh copies, then open the real PR on GitHub (URL shown in the output).",
   "The earlier scripted PR #1 stays open and is labelled as scripted in the README.",
